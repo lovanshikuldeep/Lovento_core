@@ -10,6 +10,8 @@ Rails.application.routes.draw do
         get :me
         patch :me, action: :update_me
       end
+
+      resources :products, only: %i[index show], param: :slug
     end
   end
 end
