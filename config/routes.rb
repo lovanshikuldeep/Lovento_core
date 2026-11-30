@@ -12,6 +12,9 @@ Rails.application.routes.draw do
       end
 
       resources :products, only: %i[index show], param: :slug
+      resources :orders, only: %i[index show create], param: :number do
+        post :cancel, on: :member
+      end
     end
   end
 end

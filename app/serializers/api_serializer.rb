@@ -24,6 +24,26 @@ module ApiSerializer
     }
   end
 
+  def order_item(i)
+    {
+      id: i.id, product_id: i.product_id, product_name: i.product_name,
+      price_per_kg_paise: i.price_per_kg_paise, grams: i.grams, line_total_paise: i.line_total_paise
+    }
+  end
+
+  def order(o, include_user: false)
+    data = {
+      id: o.id, number: o.number, status: o.status, total_paise: o.total_paise,
+      payment_method: o.payment_method,
+      shipping_name: o.shipping_name, phone: o.phone, address_line: o.address_line,
+      city: o.city, state: o.state, pincode: o.pincode, notes: o.notes,
+      created_at: o.created_at, updated_at: o.updated_at,
+      items: o.items.map { |i| order_item(i) }
+    }
+    data[:user] = { id: o.user.id, name: o.user.name, email: o.user.email } if include_user
+    data
+  end
+
   def image_url(product, base_url)
     return nil unless product.image.attached?
     path = Rails.application.routes.url_helpers.rails_storage_proxy_path(product.image, only_path: true)
