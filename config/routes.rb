@@ -15,6 +15,13 @@ Rails.application.routes.draw do
       resources :orders, only: %i[index show create], param: :number do
         post :cancel, on: :member
       end
+
+      namespace :admin do
+        resource :stats, only: :show
+        resources :products, only: %i[index show create update]
+        resources :orders, only: %i[index show update], param: :number
+        resources :users, only: %i[index update]
+      end
     end
   end
 end
