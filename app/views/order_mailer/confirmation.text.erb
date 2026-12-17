@@ -1,0 +1,27 @@
+Hi <%= @user.name %>,
+
+Thank you for your order! We've received it and will confirm it shortly.
+
+Order <%= @order.number %>
+Placed on <%= format_placed_at(@order.created_at) %>
+
+ITEMS
+<% @order.items.each do |item| -%>
+- <%= item.product_name %>: <%= format_weight(item.grams) %> x <%= format_rupees(item.price_per_kg_paise) %>/kg = <%= format_rupees(item.line_total_paise) %>
+<% end -%>
+
+Total: <%= format_rupees(@order.total_paise) %>
+Payment: <%= payment_method_label(@order.payment_method) %>
+
+DELIVERING TO
+<%= @order.shipping_name %>
+<%= @order.address_line %>
+<%= @order.city %>, <%= @order.state %> <%= @order.pincode %>
+Phone: <%= @order.phone %>
+<% if @order.notes.present? -%>
+
+YOUR NOTES
+<%= @order.notes %>
+<% end -%>
+
+We'll keep you posted as your order moves along. Thanks for choosing Lovento!

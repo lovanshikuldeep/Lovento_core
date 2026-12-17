@@ -24,6 +24,35 @@ class OrdersTest < ActionDispatch::IntegrationTest
     assert_match(/\ALV-\d{6}-[A-Z0-9]{5}\z/, json["order"]["number"])
   end
 
+  test "queues a confirmation email to the customer when an order is placed" do
+    assert_enqueued_emails 1 do
+      place([ { product_id: @mushroom.id, grams: 200 } ])
+    end
+    assert_response :created
+
+    perform_enqueued_jobs
+    mail = ActionMailer::Base.deliveries.last
+    assert_equal [ @user.email ], mail.to
+    assert_includes mail.subject, json["order"]["number"]
+  end
+
+  test "no email is queued when the order is rejected" do
+    assert_no_enqueued_emails do
+      place([ { product_id: @mushroom.id, grams: 150 } ])
+    end
+    assert_response :unprocessable_entity
+  end
+
+  test "an email problem does not fail the order" do
+    OrderMailer.define_singleton_method(:confirmation) { |_order| raise "SMTP is down" }
+    place([ { product_id: @mushroom.id, grams: 200 } ])
+
+    assert_response :created
+    assert_equal 1, Order.count
+  ensure
+    OrderMailer.singleton_class.send(:remove_method, :confirmation)
+  end
+
   test "client supplied prices are ignored" do
     place([ { product_id: @mushroom.id, grams: 1000, price_per_kg_paise: 1, line_total_paise: 1 } ])
     assert_response :created

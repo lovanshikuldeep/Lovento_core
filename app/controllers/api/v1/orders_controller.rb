@@ -17,6 +17,7 @@ module Api
       # POST /api/v1/orders
       def create
         order = Order.place!(user: current_user, items: item_params, shipping: shipping_params)
+        notify_order_placed(order)
         render json: { order: ApiSerializer.order(order) }, status: :created
       rescue Order::InvalidItems => e
         render_error e.message, status: :unprocessable_entity, details: { items: e.errors_by_item }
@@ -31,6 +32,14 @@ module Api
       end
 
       private
+
+      # The order is already saved at this point, so a mail problem must never turn
+      # a successful checkout into an error response.
+      def notify_order_placed(order)
+        OrderMailer.confirmation(order).deliver_later
+      rescue StandardError => e
+        Rails.logger.error("Could not queue confirmation email for order #{order.number}: #{e.class}: #{e.message}")
+      end
 
       def shipping_params
         params.expect(order: %i[shipping_name phone address_line city state pincode notes payment_method])

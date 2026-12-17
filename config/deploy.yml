@@ -40,6 +40,9 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    # Active Storage on Cloudinary: add CLOUDINARY_URL to .kamal/secrets
+    # (format: cloudinary://<api_key>:<api_secret>@<cloud_name>) and uncomment below.
+    # - CLOUDINARY_URL
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
@@ -47,6 +50,13 @@ env:
 
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3
+
+    # Outgoing email (order confirmations). Add SMTP_PASSWORD to `env.secret` above and to
+    # .kamal/secrets, then uncomment and fill in the rest.
+    # MAIL_FROM: "Lovento <orders@your-domain.com>"
+    # SMTP_ADDRESS: smtp.your-provider.com
+    # SMTP_PORT: 587
+    # SMTP_USERNAME: your-smtp-username
 
     # Set number of cores available to the application on each server (default: 1).
     # WEB_CONCURRENCY: 2

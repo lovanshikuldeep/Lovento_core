@@ -31,8 +31,30 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Show delivery problems (e.g. a wrong SMTP password) while developing.
+  config.action_mailer.raise_delivery_errors = true
+
+  # Emails are previewable at http://localhost:3000/rails/mailers
+  # With no SMTP_ADDRESS set, emails are written to tmp/mails instead of being sent.
+  # Set the same SMTP_* variables as in production to test real delivery locally.
+  if ENV["SMTP_ADDRESS"].present?
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.smtp_settings = {
+      address: ENV["SMTP_ADDRESS"],
+      port: ENV.fetch("SMTP_PORT", 587).to_i,
+      domain: ENV["SMTP_DOMAIN"].presence,
+      user_name: ENV["SMTP_USERNAME"].presence,
+      password: ENV["SMTP_PASSWORD"].presence,
+      authentication: ENV.fetch("SMTP_AUTHENTICATION", "plain").to_sym,
+      tls: ENV["SMTP_TLS"] == "true",
+      enable_starttls_auto: ENV["SMTP_TLS"] != "true",
+      open_timeout: 10,
+      read_timeout: 10
+    }.compact
+  else
+    config.action_mailer.delivery_method = :file
+    config.action_mailer.file_settings = { location: Rails.root.join("tmp/mails").to_s }
+  end
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
