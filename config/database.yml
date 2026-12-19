@@ -84,21 +84,29 @@ test:
 # Read https://guides.rubyonrails.org/configuring.html#configuring-a-database
 # for a full overview on how database connection configuration can be specified.
 #
+# Shared production connection settings. Kept free of `url` so it is not inherited by
+# the cache/queue/cable databases, which must keep their own database names.
+shared_production: &shared_production
+  <<: *default
+  username: lovento_core
+  password: <%= ENV["LOVENTO_CORE_DATABASE_PASSWORD"] %>
+
 production:
-  primary: &primary_production
-    <<: *default
+  primary:
+    <<: *shared_production
     database: lovento_core_production
-    username: lovento_core
-    password: <%= ENV["LOVENTO_CORE_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: lovento_core_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: lovento_core_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: lovento_core_production_cable
-    migrations_paths: db/cable_migrate
+    # Full connection URL, e.g. postgres://user:pass@host:5432/lovento_core_production
+    # Set DATABASE_URL in .kamal/secrets and env.secret in config/deploy.yml.
+    url: <%= ENV["DATABASE_URL"] %>
+  # cache:
+  #   <<: *shared_production
+  #   database: lovento_core_production_cache
+  #   migrations_paths: db/cache_migrate
+  # queue:
+  #   <<: *shared_production
+  #   database: lovento_core_production_queue
+  #   migrations_paths: db/queue_migrate
+  # cable:
+  #   <<: *shared_production
+  #   database: lovento_core_production_cable
+  #   migrations_paths: db/cable_migrate
