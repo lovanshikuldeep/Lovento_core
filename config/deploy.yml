@@ -43,6 +43,9 @@ env:
     # Active Storage on Cloudinary: add CLOUDINARY_URL to .kamal/secrets
     # (format: cloudinary://<api_key>:<api_secret>@<cloud_name>) and uncomment below.
     # - CLOUDINARY_URL
+    # Primary database connection URL: add DATABASE_URL to .kamal/secrets
+    # (format: postgres://<user>:<password>@<host>:5432/lovento_core_production) and uncomment below.
+    # - DATABASE_URL
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.

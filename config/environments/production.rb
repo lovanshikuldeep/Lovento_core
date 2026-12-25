@@ -46,12 +46,11 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # Use an in-process memory cache store (no separate cache database required).
+  config.cache_store = :memory_store
 
-  # Replace the default in-process and non-durable queuing backend for Active Job.
-  config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
+  # Use the built-in in-process async Active Job adapter (no separate queue database required).
+  config.active_job.queue_adapter = :async
 
   # Emails are sent from Active Job (deliver_later), so a failed delivery is logged and
   # surfaced by the job instead of breaking the request.
